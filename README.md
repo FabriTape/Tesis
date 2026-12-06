@@ -50,7 +50,7 @@ Tesis/
     │   ├── figuras/                 #   PNGs de la tesis (9_mov/ y 49_mov/)
     │   ├── generador_figuras.py     #   Genera TODAS las figuras de la tesis (unifica 9 y 49, polars)
     │   ├── extraer_datos_graficos.py #   Exporta a CSV los datos (media ± SEM) de las figuras
-    │   ├── plot_cluster_density_profundidad.py # Densidad de tamaño de cluster vs profundidad inicial
+    │   ├── plot_cluster_ridgeline_profundidad.py # Ridgelines de tamaño de cluster vs profundidad inicial
     │   └── verificar_polars.py      #   Verifica la equivalencia polars vs pandas (vs legacy/)
     │
     ├── comparar_filtros/            # ─── P A S O  3 · VALIDACIÓN ──────────────
@@ -147,8 +147,8 @@ python generador_figuras.py 9_mov 49_mov --forzar  # regenera ignorando el cach�
 # Datos (media ± SEM) de cada figura, un CSV por set
 python extraer_datos_graficos.py
 
-# Densidad de tamaño de cluster vs profundidad inicial (hist2d, por np/ff/v)
-python plot_cluster_density_profundidad.py
+# Ridgelines de tamaño de cluster vs profundidad inicial (por np/ff/v)
+python plot_cluster_ridgeline_profundidad.py
 
 # Chequeo de equivalencia con las versiones originales (pandas, en legacy/)
 python verificar_polars.py
@@ -164,17 +164,20 @@ figuras en `figuras/9_mov/` y `figuras/49_mov/`.
 largo (`nombre_grafico, valor, dispersion, velocidad, np, angulo, ff,
 repeticiones, k`), con la media y el error estándar de cada punto dibujado.
 
-`plot_cluster_density_profundidad.py` reconstruye la posición inicial (`i=0`)
+`plot_cluster_ridgeline_profundidad.py` reconstruye la posición inicial (`i=0`)
 de las partículas de cada cluster final y escribe
 `datos/procesados/<set>/clusters_z0.csv` (tamaño, profundidad inicial del CM y
 de la partícula más enterrada). Con esa tabla genera, por cada caso `(np,
-ángulo)`, dos figuras de densidad (`hist2d`, color logarítmico) con filas =
-`ff` y columnas = `v`, solo con clusters **sin proyectil**:
-`plot_cluster_density_cm_np<n>_a<ángulo>.png` (profundidad del CM) y
-`plot_cluster_density_maxdist_np<n>_a<ángulo>.png`
-(`max|z_i − d|` sobre las partículas de lecho). La unión `i_max → i=0` usa la
-clave completa de simulación (`np, angulo, ff, v, posx, posy, rot_*`) más `id`;
-la tabla se valida contra `df_cluster.csv`.
+ángulo)`, dos figuras de ridgelines con filas = `ff` y columnas = `v`, solo con
+clusters **sin proyectil**:
+`plot_cluster_ridgeline_cm_np<n>_a<ángulo>.jpg` (profundidad del CM) y
+`plot_cluster_ridgeline_maxdist_np<n>_a<ángulo>.jpg`
+(`max|z_i − d|` sobre las partículas de lecho). En cada panel, los niveles `k =
+1, 2, 3, 4, ≥5` se apilan como crestas (KDE gaussiana sobre `log10(d)`,
+`bw_method=0.35`; puntos individuales si `n < 3`) y una línea `o-` conecta la
+mediana de profundidad de cada nivel. La unión `i_max → i=0` usa la clave
+completa de simulación (`np, angulo, ff, v, posx, posy, rot_*`) más `id`; la
+tabla se valida contra `df_cluster.csv`.
 
 ### 4. Verificación de la reconciliación (antes/después del merge F2C)
 
