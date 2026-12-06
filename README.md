@@ -50,6 +50,7 @@ Tesis/
     │   ├── figuras/                 #   PNGs de la tesis (9_mov/ y 49_mov/)
     │   ├── generador_figuras.py     #   Genera TODAS las figuras de la tesis (unifica 9 y 49, polars)
     │   ├── extraer_datos_graficos.py #   Exporta a CSV los datos (media ± SEM) de las figuras
+    │   ├── plot_cluster_size_vs_profundidad.py # Tamaño de cluster vs profundidad inicial del CM
     │   └── verificar_polars.py      #   Verifica la equivalencia polars vs pandas (vs legacy/)
     │
     ├── comparar_filtros/            # ─── P A S O  3 · VALIDACIÓN ──────────────
@@ -146,6 +147,9 @@ python generador_figuras.py 9_mov 49_mov --forzar  # regenera ignorando el cach�
 # Datos (media ± SEM) de cada figura, un CSV por set
 python extraer_datos_graficos.py
 
+# Tamaño de cluster vs profundidad inicial del CM (2 paneles: lecho / proyectil)
+python plot_cluster_size_vs_profundidad.py
+
 # Chequeo de equivalencia con las versiones originales (pandas, en legacy/)
 python verificar_polars.py
 ```
@@ -159,6 +163,16 @@ figuras en `figuras/9_mov/` y `figuras/49_mov/`.
 `datos/9_mov/datos_graficos.csv` y `datos/49_mov/datos_graficos.csv` en formato
 largo (`nombre_grafico, valor, dispersion, velocidad, np, angulo, ff,
 repeticiones, k`), con la media y el error estándar de cada punto dibujado.
+
+`plot_cluster_size_vs_profundidad.py` reconstruye la posición inicial (`i=0`) de
+las partículas de cada cluster final y escribe
+`datos/procesados/<set>/clusters_z0.csv` (tamaño, profundidad inicial del CM y
+de la partícula más enterrada). Con esa tabla genera
+`figuras/<set>/plot_cluster_size_vs_profundidad.png`: dos paneles (clusters
+solo de lecho / con proyectil), con la media ± SEM y el máximo del tamaño por
+bin de profundidad. La unión `i_max → i=0` usa la clave completa de simulación
+(`np, angulo, ff, v, posx, posy, rot_*`) más `id`; la tabla se valida contra
+`df_cluster.csv`.
 
 ### 4. Verificación de la reconciliación (antes/después del merge F2C)
 
