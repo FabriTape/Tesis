@@ -175,9 +175,11 @@ clusters **sin proyectil**:
 (`max|z_i − d|` sobre las partículas de lecho). En cada panel, los niveles `k =
 1, 2, 3, 4, ≥5` se apilan como crestas (KDE gaussiana sobre `log10(d)`,
 `bw_method=0.35`; puntos individuales si `n < 3`) y una línea `o-` conecta la
-mediana de profundidad de cada nivel. La unión `i_max → i=0` usa la clave
-completa de simulación (`np, angulo, ff, v, posx, posy, rot_*`) más `id`; la
-tabla se valida contra `df_cluster.csv`.
+mediana de profundidad de cada nivel. Para `49_mov` (una sola condición
+`ff`/`v`) se genera además una variante `*_allk.jpg` con **cada tamaño de
+cluster por separado** (sin agrupar en `≥5`). La unión `i_max → i=0` usa la
+clave completa de simulación (`np, angulo, ff, v, posx, posy, rot_*`) más `id`;
+la tabla se valida contra `df_cluster.csv`.
 
 ### 4. Verificación de la reconciliación (antes/después del merge F2C)
 

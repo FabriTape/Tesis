@@ -80,6 +80,10 @@ DATASETS = {
     "49_mov": {"procesados": BASE / "datos" / "procesados" / "49_mov"},
 }
 
+# Sets donde ademas de los niveles agrupados se grafica cada tamano de k
+# por separado (util cuando hay una sola condicion ff/v).
+ALL_K_SETS = {"49_mov"}
+
 
 def _bool_col(df: pl.DataFrame, name: str) -> pl.Expr:
     """Devuelve ``name`` como expresion booleana, tolerando bool o texto."""
@@ -212,23 +216,33 @@ def _draw_level(ax, depths: np.ndarray, baseline: float, color: str) -> None:
 
 
 def _panel(
-    ax, cell: pl.DataFrame, xcol: str, xlo: float, xhi: float
+    ax,
+    cell: pl.DataFrame,
+    xcol: str,
+    xlo: float,
+    xhi: float,
+    levels: list[int] = LEVELS,
+    labels: list[str] = LEVEL_LABELS,
+    grouped: bool = True,
 ) -> None:
     """Dibuja un panel de ridgelines y la linea de medianas."""
     ax.set_xscale("log")
     ax.set_xlim(xlo, xhi)
 
     d_all = cell[xcol].to_numpy()
-    k_clip = np.clip(cell["count"].to_numpy(), 1, LEVELS[-1])
-    colors = plt.get_cmap("viridis")(np.linspace(0.12, 0.82, len(LEVELS)))
+    k_raw = cell["count"].to_numpy()
+    k_plot = (
+        np.clip(k_raw, levels[0], levels[-1]) if grouped else k_raw
+    )
+    colors = plt.get_cmap("viridis")(np.linspace(0.12, 0.82, len(levels)))
 
     medians: list[float] = []
     y_med: list[float] = []
     n_by_level: list[int] = []
 
-    for idx, level in enumerate(LEVELS):
+    for idx, level in enumerate(levels):
         baseline = idx * SPACING
-        d_level = d_all[k_clip == level]
+        d_level = d_all[k_plot == level]
         n_by_level.append(int(d_level.size))
         color = colors[idx]
 
@@ -264,9 +278,9 @@ def _panel(
             ha="center", va="center", fontsize=9, color="0.4",
         )
 
-    ax.set_ylim(-0.25, (len(LEVELS) - 1) * SPACING + RIDGE_H + 0.35)
-    ax.set_yticks([i * SPACING for i in range(len(LEVELS))])
-    ax.set_yticklabels(LEVEL_LABELS, fontsize=9)
+    ax.set_ylim(-0.25, (len(levels) - 1) * SPACING + RIDGE_H + 0.35)
+    ax.set_yticks([i * SPACING for i in range(len(levels))])
+    ax.set_yticklabels(labels, fontsize=8 if len(levels) > 8 else 9)
     ax.set_xticks([t for t in X_TICKS if xlo < t < xhi])
     ax.get_xaxis().set_major_formatter(ticker.FuncFormatter(lambda v, _: f"{v:g}"))
     ax.minorticks_off()
@@ -284,8 +298,13 @@ def make_case_figure(
     xcol: str,
     xlabel: str,
     metric: str,
+    all_k: bool = False,
 ) -> Path:
-    """Ridgelines para un caso ``(np, angulo)``: filas ff, columnas v."""
+    """Ridgelines para un caso ``(np, angulo)``: filas ff, columnas v.
+
+    Con ``all_k=True`` cada tamano de cluster presente es un nivel propio (sin
+    agrupar en ``>= 5``); util para sets con una sola condicion.
+    """
     sub = clusters.filter(
         (~pl.col("con_proyectil"))
         & (pl.col("np") == np_val)
@@ -297,6 +316,14 @@ def make_case_figure(
     vels = sorted(sub["v"].unique().to_list())
     nrows, ncols = len(ffs), len(vels)
 
+    if all_k:
+        levels = sorted(int(k) for k in sub["count"].unique().to_list())
+        labels = [str(k) for k in levels]
+        grouped = False
+        suffix = "_allk"
+    else:
+        levels, labels, grouped, suffix = LEVELS, LEVEL_LABELS, True, ""
+
     xmin = float(sub[xcol].min())
     xmax = float(sub[xcol].max())
     xlo = max(1e-3, xmin * 0.8)
@@ -304,6 +331,9 @@ def make_case_figure(
 
     width = 3.1 * ncols + 0.6
     height = 3.0 * nrows + 1.5
+    if all_k:
+        width = max(width, 6.2)
+        height = max(height, 0.34 * len(levels) + 2.0)
     fig, axes = plt.subplots(
         nrows, ncols, figsize=(width, height),
         squeeze=False, sharex=True, sharey=True, constrained_layout=True,
@@ -313,14 +343,19 @@ def make_case_figure(
         for j, v in enumerate(vels):
             ax = axes[i, j]
             cell = sub.filter((pl.col("ff") == ff) & (pl.col("v") == v))
-            _panel(ax, cell, xcol, xlo, xhi)
+            _panel(ax, cell, xcol, xlo, xhi, levels, labels, grouped)
             ax.set_title(f"$\\phi$={ff:.2f}, v={v} m/s", fontsize=10)
 
     fig.supxlabel(xlabel, fontsize=10)
     fig.supylabel("Tamano del cluster, $k$", fontsize=10)
+    niveles_txt = (
+        "cada tamano de $k$ por separado"
+        if all_k
+        else "niveles $k$ = 1, 2, 3, 4, $\\geq$ 5"
+    )
     fig.suptitle(
         f"Ridgelines de clusters sin proyectil -- caso np={np_val}, "
-        f"angulo={angle}$^\\circ$\n"
+        f"angulo={angle}$^\\circ$ ({niveles_txt})\n"
         f"crestas: KDE por nivel de $k$ (puntos si n $<$ 3); "
         f"linea negra: mediana de profundidad",
         fontsize=11.5,
@@ -328,7 +363,9 @@ def make_case_figure(
 
     fig_dir = BASE / "figuras" / set_name
     fig_dir.mkdir(parents=True, exist_ok=True)
-    out = fig_dir / f"plot_cluster_ridgeline_{metric}_np{np_val}_a{angle}.jpg"
+    out = fig_dir / (
+        f"plot_cluster_ridgeline_{metric}_np{np_val}_a{angle}{suffix}.jpg"
+    )
     fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     return out
@@ -353,21 +390,28 @@ def process(name: str, cfg: dict) -> None:
         clusters.filter(~pl.col("con_proyectil"))
         .select(["np", "angulo"]).unique().sort(["np", "angulo"]).rows()
     )
-    for np_val, angle in cases:
-        out = make_case_figure(
-            clusters, name, np_val, angle,
-            "d_cm0",
-            r"Profundidad inicial del CM, $d_{cm,0}$ [$\mu$m]",
-            "cm",
-        )
-        print(f"  {out}")
-        out = make_case_figure(
-            clusters, name, np_val, angle,
+    metrics = [
+        ("d_cm0", r"Profundidad inicial del CM, $d_{cm,0}$ [$\mu$m]", "cm"),
+        (
             "d0_max",
             r"$\max_i |z_i - d|$ (particula de lecho mas alejada) [$\mu$m]",
             "maxdist",
-        )
-        print(f"  {out}")
+        ),
+    ]
+    for np_val, angle in cases:
+        for xcol, xlabel, metric in metrics:
+            out = make_case_figure(
+                clusters, name, np_val, angle, xcol, xlabel, metric,
+            )
+            print(f"  {out}")
+
+        if name in ALL_K_SETS:
+            for xcol, xlabel, metric in metrics:
+                out = make_case_figure(
+                    clusters, name, np_val, angle, xcol, xlabel, metric,
+                    all_k=True,
+                )
+                print(f"  {out}")
 
 
 def main() -> None:
