@@ -81,8 +81,8 @@ DATASETS = {
 }
 
 # Sets donde ademas de los niveles agrupados se grafica cada tamano de k
-# por separado (util cuando hay una sola condicion ff/v).
-ALL_K_SETS = {"49_mov"}
+# por separado.
+ALL_K_SETS = {"9_mov", "49_mov"}
 
 
 def _bool_col(df: pl.DataFrame, name: str) -> pl.Expr:
