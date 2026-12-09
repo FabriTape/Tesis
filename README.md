@@ -177,7 +177,9 @@ clusters **sin proyectil**:
 `bw_method=0.35`; puntos individuales si `n < 3`) y una línea `o-` conecta la
 mediana de profundidad de cada nivel. Para ambos sets se genera además una
 variante `*_allk.jpg` con **cada tamaño de cluster por separado** (sin agrupar
-en `≥5`; útil sobre todo en `49_mov`, que tiene una sola condición `ff`/`v`).
+en `≥5`; útil sobre todo en `49_mov`, que tiene una sola condición `ff`/`v`), y
+una versión agregada `*_todas_ff_v*.jpg` que **junta todos los casos
+`(np, ángulo)`** y separa únicamente por `ff` (filas) y `v` (columnas).
 La unión `i_max → i=0` usa la clave completa de simulación (`np, angulo, ff, v,
 posx, posy, rot_*`) más `id`; la tabla se valida contra `df_cluster.csv`.
 

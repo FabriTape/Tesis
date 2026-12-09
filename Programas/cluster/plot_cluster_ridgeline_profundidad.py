@@ -290,28 +290,17 @@ def _panel(
         ax.spines[spine].set_visible(False)
 
 
-def make_case_figure(
-    clusters: pl.DataFrame,
+def _make_figure(
+    sub: pl.DataFrame,
     set_name: str,
-    np_val: int,
-    angle: int,
+    caso_txt: str,
+    stem: str,
     xcol: str,
     xlabel: str,
     metric: str,
-    all_k: bool = False,
+    all_k: bool,
 ) -> Path:
-    """Ridgelines para un caso ``(np, angulo)``: filas ff, columnas v.
-
-    Con ``all_k=True`` cada tamano de cluster presente es un nivel propio (sin
-    agrupar en ``>= 5``); util para sets con una sola condicion.
-    """
-    sub = clusters.filter(
-        (~pl.col("con_proyectil"))
-        & (pl.col("np") == np_val)
-        & (pl.col("angulo") == angle)
-        & (pl.col(xcol) > 0)
-    )
-
+    """Construye una figura de ridgelines a partir de un subconjunto dado."""
     ffs = sorted(sub["ff"].unique().to_list())
     vels = sorted(sub["v"].unique().to_list())
     nrows, ncols = len(ffs), len(vels)
@@ -354,8 +343,7 @@ def make_case_figure(
         else "niveles $k$ = 1, 2, 3, 4, $\\geq$ 5"
     )
     fig.suptitle(
-        f"Ridgelines de clusters sin proyectil -- caso np={np_val}, "
-        f"angulo={angle}$^\\circ$ ({niveles_txt})\n"
+        f"Ridgelines de clusters sin proyectil -- {caso_txt} ({niveles_txt})\n"
         f"crestas: KDE por nivel de $k$ (puntos si n $<$ 3); "
         f"linea negra: mediana de profundidad",
         fontsize=11.5,
@@ -363,12 +351,63 @@ def make_case_figure(
 
     fig_dir = BASE / "figuras" / set_name
     fig_dir.mkdir(parents=True, exist_ok=True)
-    out = fig_dir / (
-        f"plot_cluster_ridgeline_{metric}_np{np_val}_a{angle}{suffix}.jpg"
-    )
+    out = fig_dir / f"{stem}{suffix}.jpg"
     fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     return out
+
+
+def make_case_figure(
+    clusters: pl.DataFrame,
+    set_name: str,
+    np_val: int,
+    angle: int,
+    xcol: str,
+    xlabel: str,
+    metric: str,
+    all_k: bool = False,
+) -> Path:
+    """Ridgelines para un caso ``(np, angulo)``: filas ff, columnas v."""
+    sub = clusters.filter(
+        (~pl.col("con_proyectil"))
+        & (pl.col("np") == np_val)
+        & (pl.col("angulo") == angle)
+        & (pl.col(xcol) > 0)
+    )
+    return _make_figure(
+        sub,
+        set_name,
+        f"caso np={np_val}, angulo={angle}$^\\circ$",
+        f"plot_cluster_ridgeline_{metric}_np{np_val}_a{angle}",
+        xcol,
+        xlabel,
+        metric,
+        all_k,
+    )
+
+
+def make_summary_figure(
+    clusters: pl.DataFrame,
+    set_name: str,
+    xcol: str,
+    xlabel: str,
+    metric: str,
+    all_k: bool = False,
+) -> Path:
+    """Ridgelines sumando todos los casos; solo separa por ``ff`` y ``v``."""
+    sub = clusters.filter(
+        (~pl.col("con_proyectil")) & (pl.col(xcol) > 0)
+    )
+    return _make_figure(
+        sub,
+        set_name,
+        "todas las configuraciones (np y angulo agrupados)",
+        f"plot_cluster_ridgeline_{metric}_todas_ff_v",
+        xcol,
+        xlabel,
+        metric,
+        all_k,
+    )
 
 
 def process(name: str, cfg: dict) -> None:
@@ -412,6 +451,17 @@ def process(name: str, cfg: dict) -> None:
                     all_k=True,
                 )
                 print(f"  {out}")
+
+    # Version agregada: todos los casos (np, angulo) juntos, solo ff y v.
+    for xcol, xlabel, metric in metrics:
+        out = make_summary_figure(clusters, name, xcol, xlabel, metric)
+        print(f"  {out}")
+    if name in ALL_K_SETS:
+        for xcol, xlabel, metric in metrics:
+            out = make_summary_figure(
+                clusters, name, xcol, xlabel, metric, all_k=True,
+            )
+            print(f"  {out}")
 
 
 def main() -> None:
