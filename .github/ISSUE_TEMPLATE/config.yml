@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Política de seguridad
+    url: https://github.com/FabriTape/Tesis/security/policy
+    about: No reportes vulnerabilidades en issues públicos. Usá el reporte privado.
+  - name: Guía de contribución
+    url: https://github.com/FabriTape/Tesis/blob/main/CONTRIBUTING.md
+    about: Leé esto antes de abrir un issue o un pull request.

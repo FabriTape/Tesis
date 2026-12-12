@@ -1,0 +1,59 @@
+name: Reporte de error
+description: Algo no funciona como debería
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar. No incluyas datos sensibles ni credenciales.
+        Para problemas de seguridad, seguí `SECURITY.md` en lugar de abrir un issue público.
+
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: Descripción
+      description: ¿Qué falla y qué esperabas que pasara?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproducir
+    attributes:
+      label: Pasos para reproducir
+      description: Comando exacto, configuración y datos mínimos.
+      placeholder: |
+        1. ...
+        2. ...
+      render: bash
+    validations:
+      required: true
+
+  - type: input
+    id: commit
+    attributes:
+      label: Commit o versión
+      placeholder: "v3.141 / 1a600bb"
+    validations:
+      required: true
+
+  - type: input
+    id: entorno
+    attributes:
+      label: Entorno
+      placeholder: "Ubuntu 24.04, Python 3.11, polars 1.x, OVITO 3.x"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs o traza de error
+      description: Pegá el error completo, sin datos sensibles.
+      render: text
+
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto adicional
+      description: Cualquier otra cosa que ayude a entender el problema.

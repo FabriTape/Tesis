@@ -1,0 +1,38 @@
+name: Sugerencia o mejora
+description: Proponer una funcionalidad, mejora o cambio de documentación
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de proponer un cambio grande, revisá si ya existe un issue similar.
+        Para cambios de alcance amplio, describí primero el problema y el objetivo.
+
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema o necesidad
+      description: ¿Qué situación motiva la propuesta?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solucion
+    attributes:
+      label: Solución propuesta
+      description: ¿Qué te gustaría que hiciera el proyecto?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
+      description: Otras opciones que evaluaste y por qué no las preferís.
+
+  - type: input
+    id: contexto
+    attributes:
+      label: Contexto adicional
+      description: Scripts, figuras o flujos de trabajo relacionados.

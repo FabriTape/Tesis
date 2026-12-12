@@ -14,7 +14,11 @@ El nombre de las versiones sigue los dígitos de π: **3 → 3.1 → 3.14 → 3.
 ```
 Tesis/
 ├── README.md                        # Esta guía
-├── LICENSE                          # Licencia MIT
+├── LICENSE                          # Licencia GPL-3.0
+├── CONTRIBUTING.md                  # Cómo contribuir
+├── CODE_OF_CONDUCT.md               # Código de conducta
+├── SECURITY.md                      # Reporte de vulnerabilidades
+├── .github/                         # Plantillas de issues y pull requests
 ├── Documentos/                      # Material de la tesis
 │   ├── linea_temporal.tex           #   Cronología de avances del proyecto
 │   ├── errores_timeline.tex         #   Registro de errores y fixes
@@ -240,4 +244,11 @@ conservar su historial sin ensuciar las ramas.
 
 ## Licencia
 
-MIT — ver [LICENSE](LICENSE).
+GPL-3.0 — ver [LICENSE](LICENSE).
+
+## Contribuir
+
+Las contribuciones son bienvenidas. Antes de abrir un issue o un pull request,
+leé [CONTRIBUTING.md](CONTRIBUTING.md) y el
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Para vulnerabilidades, seguí
+[SECURITY.md](SECURITY.md).
