@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Tesis - Análisis de erosión en medios granulares"
+type: software
+authors:
+  - given-names: Fabrizio
+    family-names: B.
+    alias: FabriTape
+repository-code: "https://github.com/FabriTape/Tesis"
+url: "https://github.com/FabriTape/Tesis"
+license: GPL-3.0
+date-released: "2025-11-30"
