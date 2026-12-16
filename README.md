@@ -242,6 +242,11 @@ archivos:
 Los experimentos descartados quedan archivados como tags `archive/*` para
 conservar su historial sin ensuciar las ramas.
 
+## Autoría
+
+- Autor: Fabrizio B. (FabriTape)
+- Dirección: Belén Planes y Emmanuel Nicolás Millán
+
 ## Licencia
 
 GPL-3.0 — ver [LICENSE](LICENSE).
